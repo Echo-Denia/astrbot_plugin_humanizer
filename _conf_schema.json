@@ -1,0 +1,337 @@
+{
+  "delay": {
+    "description": "回复前延迟",
+    "hint": "LLM 回复后、发送前随机等待一段时间，模拟真人思考打字。与「去除尾随句号」相互独立，可单独开关。",
+    "type": "object",
+    "items": {
+      "enable": {
+        "description": "启用回复前延迟",
+        "type": "bool",
+        "default": true
+      },
+      "platforms": {
+        "description": "生效平台白名单",
+        "type": "list",
+        "default": [
+          "aiocqhttp"
+        ],
+        "hint": "platform_meta.name，小写。留空或含 * 表示所有平台。默认仅 aiocqhttp(QQ)；Mattermost 为 mattermost。"
+      },
+      "min": {
+        "description": "最小延迟（秒）",
+        "type": "float",
+        "default": 1.0
+      },
+      "max": {
+        "description": "最大延迟（秒）",
+        "type": "float",
+        "default": 4.0
+      },
+      "peak": {
+        "description": "三角分布峰值（秒）",
+        "type": "float",
+        "default": 2.0,
+        "hint": "仅 distribution=triangular 时生效。"
+      },
+      "per_char": {
+        "description": "每字额外延迟（秒）",
+        "type": "float",
+        "default": 0.015,
+        "hint": "按分段字数加权，避免长段和短段延迟一样。"
+      },
+      "for_command": {
+        "description": "命令回复也加延迟",
+        "type": "bool",
+        "default": false,
+        "hint": "命令是即时操作，默认不加延迟。"
+      },
+      "enable_group": {
+        "description": "群聊启用延迟",
+        "type": "bool",
+        "default": true
+      },
+      "enable_private": {
+        "description": "私聊启用延迟",
+        "type": "bool",
+        "default": true
+      },
+      "distribution": {
+        "description": "延迟分布",
+        "type": "string",
+        "options": [
+          "triangular",
+          "lognormal",
+          "mixed"
+        ],
+        "default": "mixed",
+        "hint": "triangular=三角；lognormal=对数正态（更像真人）；mixed=混合（偶发长延迟）。"
+      },
+      "lognormal_mu": {
+        "description": "对数正态位置参数",
+        "type": "float",
+        "default": 0.65
+      },
+      "lognormal_sigma": {
+        "description": "对数正态形状参数",
+        "type": "float",
+        "default": 0.45,
+        "hint": "越大尾部越长。"
+      },
+      "mixed_long_prob": {
+        "description": "偶发长延迟概率",
+        "type": "float",
+        "default": 0.08,
+        "hint": "仅 mixed 模式生效，模拟走神/被打断。"
+      },
+      "mixed_long_min": {
+        "description": "偶发长延迟下限（秒）",
+        "type": "float",
+        "default": 4.0
+      },
+      "mixed_long_max": {
+        "description": "偶发长延迟上限（秒）",
+        "type": "float",
+        "default": 9.0
+      }
+    }
+  },
+  "trim": {
+    "description": "去除尾随句号 / 拆分换行",
+    "hint": "去掉句末中英文句号，并把多行回复拆成多条短消息。独立开关。",
+    "type": "object",
+    "items": {
+      "enable": {
+        "description": "启用去除尾随句号与拆行",
+        "type": "bool",
+        "default": true
+      },
+      "platforms": {
+        "description": "生效平台白名单",
+        "type": "list",
+        "default": [],
+        "hint": "platform_meta.name，小写。留空或含 * 表示所有平台（含 mattermost）。"
+      },
+      "trailing_period": {
+        "description": "去除尾随句号",
+        "type": "bool",
+        "default": true
+      },
+      "plain_only": {
+        "description": "只对纯文本生效",
+        "type": "bool",
+        "default": true,
+        "hint": "含图片/at 的消息不处理，避免误伤。"
+      }
+    }
+  },
+  "read_no_reply": {
+    "description": "已读不回 / 回复时机",
+    "hint": "模拟真人不是总秒回。可概率模式或 LLM 决策模式，决定回复前等待多久。",
+    "type": "object",
+    "items": {
+      "enable": {
+        "description": "启用已读不回决策",
+        "type": "bool",
+        "default": true
+      },
+      "platforms": {
+        "description": "生效平台白名单",
+        "type": "list",
+        "default": [
+          "aiocqhttp"
+        ],
+        "hint": "platform_meta.name，小写。留空或含 * 表示所有平台。默认仅 aiocqhttp(QQ)。"
+      },
+      "mode": {
+        "description": "决策模式",
+        "type": "string",
+        "options": [
+          "probability",
+          "llm"
+        ],
+        "default": "llm",
+        "hint": "probability=按时间段概率；llm=由 LLM 判断延迟多久。"
+      },
+      "private": {
+        "description": "私聊启用",
+        "type": "bool",
+        "default": true
+      },
+      "group": {
+        "description": "群聊启用",
+        "type": "bool",
+        "default": false
+      },
+      "prob_day": {
+        "description": "白天不回概率",
+        "type": "float",
+        "default": 0.08
+      },
+      "prob_night": {
+        "description": "深夜不回概率",
+        "type": "float",
+        "default": 0.35
+      },
+      "day_hours": {
+        "description": "白天时段 [起, 止]",
+        "type": "list",
+        "default": [
+          8,
+          23
+        ],
+        "hint": "小时，左闭右开。"
+      },
+      "llm_timeout": {
+        "description": "LLM 决策超时（秒）",
+        "type": "int",
+        "default": 8
+      },
+      "llm_fallback": {
+        "description": "超时后回退概率模式",
+        "type": "bool",
+        "default": true
+      },
+      "llm_provider_id": {
+        "description": "决策用 LLM Provider ID",
+        "type": "string",
+        "default": "",
+        "hint": "留空用当前会话默认 LLM。"
+      },
+      "llm_history_count": {
+        "description": "传给 LLM 的最近消息条数",
+        "type": "int",
+        "default": 10,
+        "hint": "0=不传历史。"
+      }
+    }
+  },
+  "group_request": {
+    "description": "加群请求处理",
+    "hint": "监听 OneBot v11 加群请求，可自动同意/拒绝或通知管理员。默认关闭。",
+    "type": "object",
+    "items": {
+      "enable": {
+        "description": "启用加群请求处理",
+        "type": "bool",
+        "default": false
+      },
+      "mode": {
+        "description": "处理模式",
+        "type": "string",
+        "options": [
+          "off",
+          "auto_accept",
+          "auto_reject",
+          "notify_admin"
+        ],
+        "default": "off"
+      }
+    }
+  },
+  "friend_request": {
+    "description": "好友申请处理",
+    "hint": "支持手动通知、自动同意、LLM 判断三种模式。",
+    "type": "object",
+    "items": {
+      "enable": {
+        "description": "启用好友申请处理",
+        "type": "bool",
+        "default": true
+      },
+      "mode": {
+        "description": "处理模式",
+        "type": "string",
+        "options": [
+          "manual",
+          "auto",
+          "llm"
+        ],
+        "default": "llm"
+      },
+      "llm_provider_id": {
+        "description": "LLM Provider ID",
+        "type": "string",
+        "default": "",
+        "hint": "留空用默认。"
+      },
+      "llm_timeout": {
+        "description": "LLM 超时（秒）",
+        "type": "int",
+        "default": 10
+      }
+    }
+  },
+  "tts_decide": {
+    "description": "TTS 语音回复决策",
+    "hint": "由 LLM 判断每条回复是否用语音（而非官方随机概率）。依赖本地 IndexTTS 服务 + 官方语音回复开启。",
+    "type": "object",
+    "items": {
+      "enable": {
+        "description": "启用 LLM 语音决策",
+        "type": "bool",
+        "default": false,
+        "hint": "开启后由 LLM 判断是否用语音回复，覆盖官方 trigger_probability。"
+      },
+      "platforms": {
+        "description": "生效平台白名单",
+        "type": "list",
+        "default": [],
+        "hint": "platform_meta.name，小写。留空或含 * 表示所有平台。语音能否发送还取决于平台支持 Record 段（mattermost/aiocqhttp 都支持）。"
+      },
+      "mode": {
+        "description": "决策模式",
+        "type": "string",
+        "options": [
+          "llm",
+          "probability"
+        ],
+        "default": "llm",
+        "hint": "llm=LLM 判断是否用语音；probability=不干预，交回官方随机概率。"
+      },
+      "llm_provider_id": {
+        "description": "决策用 LLM Provider ID",
+        "type": "string",
+        "default": "",
+        "hint": "留空用当前会话默认 LLM。"
+      },
+      "llm_timeout": {
+        "description": "LLM 决策超时（秒）",
+        "type": "int",
+        "default": 8,
+        "hint": "超时后不干预，交回官方随机概率。"
+      },
+      "llm_history_count": {
+        "description": "传给 LLM 的最近消息条数",
+        "type": "int",
+        "default": 6,
+        "hint": "0=不传历史。"
+      }
+    }
+  },
+  "uno": {
+    "description": "UNO 游戏",
+    "hint": "多人在线 UNO 游戏服务。关闭后不再启动游戏服务，也不注册建房工具。",
+    "type": "object",
+    "items": {
+      "enable": {
+        "description": "启用 UNO 游戏",
+        "type": "bool",
+        "default": true
+      }
+    }
+  },
+  "common": {
+    "description": "通用",
+    "hint": "管理员 QQ 号列表，用于好友申请通知与工具权限校验。",
+    "type": "object",
+    "items": {
+      "admin_ids": {
+        "description": "管理员 QQ 号列表",
+        "type": "list",
+        "default": [
+          "2196983736"
+        ]
+      }
+    }
+  }
+}

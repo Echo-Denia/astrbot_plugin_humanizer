@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="dark" />
+    <title>达妮娅语音控制面板</title>
+    <link rel="stylesheet" href="./style.css" />
+</head>
+
+<body>
+    <main class="shell">
+        <header class="header">
+            <div class="title-group">
+                <span class="eyebrow">Humanizer · 拟人化助手</span>
+                <h1>语音控制面板</h1>
+            </div>
+            <div class="header-actions">
+                <button id="refreshBtn" class="ghost-btn" type="button" title="刷新">
+                    <span class="icon">↻</span> 刷新
+                </button>
+            </div>
+        </header>
+
+        <!-- 服务状态卡片 -->
+        <section class="card" id="statusCard">
+            <div class="card-header">
+                <h2>IndexTTS 服务状态</h2>
+                <span id="statusBadge" class="badge badge-unknown">检测中…</span>
+            </div>
+            <div class="status-grid">
+                <div class="metric">
+                    <span class="metric-label">模型加载</span>
+                    <strong id="metricLoaded">-</strong>
+                </div>
+                <div class="metric">
+                    <span class="metric-label">显存占用</span>
+                    <strong id="metricVram">-</strong>
+                </div>
+                <div class="metric">
+                    <span class="metric-label">设备</span>
+                    <strong id="metricDevice">-</strong>
+                </div>
+                <div class="metric">
+                    <span class="metric-label">空闲卸载</span>
+                    <strong id="metricIdle">-</strong>
+                </div>
+            </div>
+        </section>
+
+        <!-- 参考音频选择 -->
+        <section class="card" id="refCard">
+            <div class="card-header">
+                <h2>参考音色</h2>
+                <div class="ref-actions">
+                    <button id="uploadBtn" class="ghost-btn" type="button" title="上传参考音频">
+                        <span class="icon">⬆</span> 上传
+                    </button>
+                    <input id="uploadInput" type="file" accept=".wav,audio/wav" multiple style="display:none;" />
+                </div>
+            </div>
+            <div class="ref-grid" id="refList">
+                <span class="muted">加载中…</span>
+            </div>
+            <p class="hint" style="margin-top:10px;">点击音色选中作为合成参考；点 ✎ 改描述；点 🗑 删除；上传支持一次多选 wav 文件。</p>
+        </section>
+
+        <!-- 测试合成 -->
+        <section class="card" id="testCard">
+            <div class="card-header">
+                <h2>测试合成</h2>
+            </div>
+            <div class="test-row">
+                <input id="testText" class="text-input" type="text" placeholder="输入要合成的文字…" value="你好，我是达妮娅" />
+                <button id="testBtn" class="primary-btn" type="button">合成</button>
+            </div>
+            <div class="test-result" id="testResult"></div>
+            <div class="audio-area" id="audioArea" style="display:none;">
+                <audio id="testAudio" controls style="width:100%;"></audio>
+                <a id="downloadLink" class="ghost-btn" download="tts.wav" style="margin-top:8px;display:inline-flex;">
+                    <span class="icon">⬇</span> 下载音频
+                </a>
+            </div>
+        </section>
+
+        <!-- 语音决策配置 -->
+        <section class="card" id="ttsDecideCard">
+            <div class="card-header">
+                <h2>语音决策（LLM 自主）</h2>
+            </div>
+            <div class="form-row">
+                <label class="switch-label">
+                    <input type="checkbox" id="cfgTtsEnable" />
+                    <span>启用 LLM 语音决策</span>
+                </label>
+            </div>
+            <p class="hint">开启后由 LLM 判断每条回复是否用语音，覆盖官方随机概率。需配合官方「语音回复」provider_id=indextts。</p>
+        </section>
+
+        <!-- 拟人化功能配置 -->
+        <section class="card" id="humanizeCard">
+            <div class="card-header">
+                <h2>拟人化功能</h2>
+            </div>
+            <div class="form-grid">
+                <label class="switch-label">
+                    <input type="checkbox" id="cfgDelayEnable" />
+                    <span>回复前延迟</span>
+                </label>
+                <label class="switch-label">
+                    <input type="checkbox" id="cfgTrimEnable" />
+                    <span>去除尾随句号</span>
+                </label>
+                <label class="switch-label">
+                    <input type="checkbox" id="cfgReadNoReplyEnable" />
+                    <span>已读不回决策</span>
+                </label>
+            </div>
+        </section>
+
+        <!-- 保存配置 -->
+        <section class="card" id="saveCard">
+            <div class="card-header">
+                <h2>保存配置</h2>
+            </div>
+            <div class="test-row">
+                <button id="saveBtn" class="primary-btn" type="button">保存所有配置</button>
+                <span id="saveResult" class="muted" style="align-self:center;"></span>
+            </div>
+        </section>
+    </main>
+
+    <script src="./app.js"></script>
+</body>
+
+</html>
